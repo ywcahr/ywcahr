@@ -49,7 +49,7 @@ select{width:100%;padding:12px 46px 12px 14px;border:1px solid var(--ln);border-
   <label for="body">내용</label>
   <textarea id="body" maxlength="10000" placeholder="어떤 이야기를 전하고 싶으신가요?&#10;궁금한 점이나 나누고 싶은 의견을 자유롭게 적어 주세요.&#10;이름이나 연락처를 입력할 필요는 없습니다 🙂"></textarea>
   <ul class="note">
-    <li>작성한 글은 인사팀 외 다른 사용자에게 공개되지 않습니다.</li>
+    <li>작성한 글은 인사팀과 연합회의 자문 노무법인만 볼 수 있으며, 다른 사용자에게는 공개되지 않습니다.</li>
     <li>글번호와 글 비밀번호를 따로 보관해 주세요. 분실하면 조회하거나 복구할 수 없습니다.</li>
     <li>답변에는 사안에 따라 일정 시간이 소요될 수 있으며, 1주일 이상 지연될 경우 지연에 대한 답글을 먼저 달아드립니다.</li>
     <li>답변 알림은 별도로 발송되지 않습니다. 이 사이트에 다시 방문해 확인해 주세요.</li>
@@ -68,7 +68,7 @@ select{width:100%;padding:12px 46px 12px 14px;border:1px solid var(--ln);border-
 
 <section id="vDone" class="card hide">
   <h2>🎉 남겨주신 이야기를 잘 받았습니다.</h2>
-  <p>아래 글번호를 보관해 주세요.<br>글번호와 글 비밀번호로 작성한 내용과 인사팀의 답변을 확인할 수 있습니다.</p>
+  <p>아래 글번호를 보관해 주세요.<br>글번호와 글 비밀번호로 작성한 내용과 답변을 확인할 수 있습니다.</p>
   <div class="big" id="oCode"></div>
   <p id="oWarn" class="err"></p>
   <p class="mu">글 비밀번호는 다시 보여드릴 수 없으며, 분실하면 복구할 수 없습니다.</p>
@@ -109,6 +109,8 @@ const RULES_URL = "https://drive.google.com/file/d/1Mil15dQXdAQ-qr8KpoTGchsvDU8L
 const $ = s => document.querySelector(s);
 const CAT = {work:"🕘 근무·휴가",pay:"💰 급여·보상",growth:"🌱 복지·성장지원",grievance:"🤝 직장 내 고충·갈등",suggestion:"💡 제안·의견",etc:"💬 기타"};
 const ST = {received:"접수됨", reviewing:"확인 중", answered:"답변 완료", closed:"종결"};
+const ICON = {"인사팀":"💙", "노무법인":"⚖️"}; // 답변자 이름별 아이콘 (없으면 💙)
+const who = l => { l = l || "인사팀"; return (ICON[l]||"💙")+" "+l; };
 let token = null, rawCode = "", first = "";
 if(RULES_URL){ const a = $("#rules"); a.href = RULES_URL; a.classList.remove("hide"); }
 async function call(b){
@@ -198,7 +200,7 @@ function render(d){
   for(const m of d.messages){
     const el = document.createElement("div"); el.className = "msg"+(m.sender==="staff"?" staff":"");
     const w = document.createElement("div"); w.className = "who";
-    w.textContent = (m.sender==="staff" ? "💙 인사팀" : "🙂 나")+" · "+new Date(m.created_at).toLocaleString("ko-KR");
+    w.textContent = (m.sender==="staff" ? who(m.staff_label) : "🙂 나")+" · "+new Date(m.created_at).toLocaleString("ko-KR");
     const t = document.createElement("div"); t.textContent = m.body;
     el.append(w,t); box.append(el);
   }
